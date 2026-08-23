@@ -10,14 +10,14 @@ $$q(x_{1:T}\mid x_0):=\prod_{t=1}^{T}q(x_t\mid x_{t-1})$$
 
 왼쪽 `q(x₁:ₜ | x₀)`는 원본 데이터 x₀가 주어졌을 때 중간 상태 x₁, …, xₜ가 만들어질 확률분포
 
-오른쪽 식을 펼쳐보면 다음과 같다.
+오른쪽 식:
 
 $$
 \prod_{t=1}^{T}q(x_t\mid x_{t-1})
 =q(x_1\mid x_0)q(x_2\mid x_1)\cdots q(x_T\mid x_{T-1})
 $$
 
-정방향 과정은 Markov chain으로, xₜ를 만들 때 바로 이전 상태 xₜ₋₁만 사용한다.
+정방향 과정은 Markov chain으로, xₜ를 만들 때 바로 이전 상태 xₜ₋₁만 사용
 
 ## ② xₜ₋₁에서 xₜ를 만드는 한 단계
 
@@ -29,11 +29,11 @@ $$q(x_t\mid x_{t-1}):=\mathcal N\left(x_t;\sqrt{1-\beta_t}x_{t-1},\beta_tI\right
 
 ### 실제 계산식
 
-표준 가우시안 노이즈를 하나 뽑는다.
+표준 가우시안 노이즈를 하나 뽑음
 
 $$\epsilon_t\sim\mathcal N(0,I)$$
 
-그다음 다음과 같이 계산한다.
+그다음 다음과 같이 계산
 
 $$x_t=\sqrt{1-\beta_t}x_{t-1}+\sqrt{\beta_t}\epsilon_t$$
 
