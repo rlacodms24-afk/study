@@ -6,21 +6,22 @@
 
 ## ① 전체 정방향 과정
 
-> q(x₁:ₜ | x₀) := ∏ᵀₜ₌₁ q(xₜ | xₜ₋₁)
+$$q(x_{1:T}\mid x_0):=\prod_{t=1}^{T}q(x_t\mid x_{t-1})$$
 
-왼쪽 `q(x₁:ₜ | x₀)`는 원본 데이터 x₀가 주어졌을 때 중간 상태 x₁, …, xₜ가 만들어질 확률분포이다.
+왼쪽 `q(x₁:ₜ | x₀)`는 원본 데이터 x₀가 주어졌을 때 중간 상태 x₁, …, xₜ가 만들어질 확률분포
 
 오른쪽 식을 펼쳐보면 다음과 같다.
 
-> ∏ᵀₜ₌₁ q(xₜ | xₜ₋₁)
->
-> = q(x₁ | x₀) q(x₂ | x₁) ⋯ q(xₜ | xₜ₋₁)
+$$
+\prod_{t=1}^{T}q(x_t\mid x_{t-1})
+=q(x_1\mid x_0)q(x_2\mid x_1)\cdots q(x_T\mid x_{T-1})
+$$
 
 정방향 과정은 Markov chain으로, xₜ를 만들 때 바로 이전 상태 xₜ₋₁만 사용한다.
 
 ## ② xₜ₋₁에서 xₜ를 만드는 한 단계
 
-> q(xₜ | xₜ₋₁) := N(xₜ; √(1−βₜ)xₜ₋₁, βₜI)
+$$q(x_t\mid x_{t-1}):=\mathcal N\left(x_t;\sqrt{1-\beta_t}x_{t-1},\beta_tI\right)$$
 
 - 새로 만들 값: xₜ
 - 평균: √(1−βₜ)xₜ₋₁
@@ -30,11 +31,11 @@
 
 표준 가우시안 노이즈를 하나 뽑는다.
 
-> εₜ ∼ N(0, I)
+$$\epsilon_t\sim\mathcal N(0,I)$$
 
 그다음 다음과 같이 계산한다.
 
-> xₜ = √(1−βₜ)xₜ₋₁ + √βₜ εₜ
+$$x_t=\sqrt{1-\beta_t}x_{t-1}+\sqrt{\beta_t}\epsilon_t$$
 
 이 식은 두 부분이다.
 
@@ -43,9 +44,11 @@
 
 즉, 기존 이미지를 조금 약하게 만들고 그 자리에 랜덤 노이즈를 조금 넣는다.
 
+### βₜ의 의미
+
 여기에서 βₜ는 t번째 단계에서 넣을 노이즈의 양을 정하는 값이다.
 
-> 0 < βₜ < 1
+$$0<\beta_t<1$$
 
 단계별 노이즈 크기 전체를 β₁, β₂, …, βₜ라고 하는데, 이 값들의 배열을 variance schedule이라고 한다.
 
@@ -57,11 +60,11 @@
 
 확률변수에 숫자 a를 곱하면 분산에는 a²이 곱해진다.
 
-> Var(aX) = a²Var(X)
+$$\mathrm{Var}(aX)=a^2\mathrm{Var}(X)$$
 
-노이즈의 공분산을 βₜI로 만들어야 한다. 기본 노이즈는 `εₜ ∼ N(0,I)`이므로 여기에 √βₜ를 곱하면 다음과 같다.
+노이즈의 공분산을 $\beta_tI$로 만들어야 한다. 기본 노이즈는 $\epsilon_t\sim\mathcal N(0,I)$이므로 여기에 $\sqrt{\beta_t}$를 곱하면 다음과 같다.
 
-> √βₜ εₜ ∼ N(0, βₜI)
+$$\sqrt{\beta_t}\,\epsilon_t\sim\mathcal N(0,\beta_tI)$$
 
 ### 기존 신호에 √(1−βₜ)를 곱하는 이유
 
@@ -74,7 +77,7 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 따라서 전체 분산은 다음과 같다.
 
-> (1−βₜ) + βₜ = 1
+$$\left(1-\beta_t\right)+\beta_t=1$$
 
 # DDPM 식 (3)
 
@@ -82,11 +85,17 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 ## 왼쪽 식
 
-> E[−log pθ(x₀)] ≤ E_q[−log {pθ(x₀:ₜ) / q(x₁:ₜ | x₀)}]
+$$
+\mathbb E[-\log p_\theta(x_0)]
+\leq
+\mathbb E_q\left[-\log\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}\right]
+$$
 
 ## 오른쪽 식
 
-> E_q[−log p(xₜ) − ∑ₜ≥₁ log {pθ(xₜ₋₁ | xₜ) / q(xₜ | xₜ₋₁)}] =: L
+$$
+\mathbb E_q\left[-\log p(x_T)-\sum_{t\geq1}\log\frac{p_\theta(x_{t-1}\mid x_t)}{q(x_t\mid x_{t-1})}\right]=:L
+$$
 
 목적은 모델이 실제 데이터 x₀을 높은 확률로 생성하게 만드는 것이다.
 
@@ -96,13 +105,13 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 확률은 여러 단계의 확률을 곱해서 계산한다.
 
-> p(xₜ) pθ(xₜ₋₁ | xₜ) ⋯ pθ(x₀ | x₁)
+$$p(x_T)p_\theta(x_{T-1}\mid x_T)\cdots p_\theta(x_0\mid x_1)$$
 
 작은 숫자를 곱하면 값이 매우 작아져 컴퓨터로 계산하기 불안정하다. 로그를 사용하면 곱셈이 덧셈으로 바뀐다.
 
 로그는 증가함수이므로 다음 관계가 성립한다.
 
-> pθ(x₀)가 커짐 ⇔ log pθ(x₀)도 커짐
+$$p_\theta(x_0)\text{가 커짐}\iff\log p_\theta(x_0)\text{도 커짐}$$
 
 ## 마이너스를 붙이는 이유
 
@@ -114,7 +123,9 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 하지만 이 값을 계산하기 어려워 상한선 L을 만든다.
 
-> E[−log pθ(x₀)] ≤ L
+$$\mathbb E[-\log p_\theta(x_0)]\leq L$$
+
+### 기댓값 E와 q에 대한 기댓값으로 변환
 
 `E[−log pθ(x₀)]`에서 E는 기댓값, 평균을 의미한다. 따라서 `E[−log pθ(x₀)]`는 전체 데이터에 대한 평균을 의미한다.
 
@@ -122,27 +133,31 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 평균의 정의는 다음과 같다.
 
-> E_{z∼q}[f(z)] = ∫q(z)f(z)dz
+$$\mathbb E_{z\sim q}[f(z)]=\int q(z)f(z)\,dz$$
 
 이는 다음과 같이 쓸 수 있다.
 
-> ∫q(z | x₀) {pθ(x₀,z) / q(z | x₀)} dz
+$$\int q(z\mid x_0)\frac{p_\theta(x_0,z)}{q(z\mid x_0)}\,dz$$
+
+### Jensen 부등식 적용
 
 여기에 −log를 적용하고 Jensen 부등식을 사용하면:
 
-> −log E_q[pθ(x₀:ₜ) / q(x₁:ₜ | x₀)]
+$$-\log\mathbb E_q\left[\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}\right]$$
 
 이 다음 값보다 작거나 같다는 결과가 나온다.
 
-> E_q[−log {pθ(x₀:ₜ) / q(x₁:ₜ | x₀)}]
+$$\mathbb E_q\left[-\log\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}\right]$$
+
+### 최종 상한
 
 따라서:
 
-> −log pθ(x₀) ≤ E_q[−log {pθ(x₀:ₜ) / q(x₁:ₜ | x₀)}]
+$$-\log p_\theta(x_0)\leq\mathbb E_q\left[-\log\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}\right]$$
 
 ## 분수의 위와 아래
 
-> pθ(x₀:ₜ) / q(x₁:ₜ | x₀)
+$$\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}$$
 
 위쪽의 pθ(x₀:ₜ)는 모델의 역방향 생성 경로이고, 아래쪽의 q(x₁:ₜ | x₀)는 정방향 노이즈 경로이다.
 
@@ -152,34 +167,32 @@ xₜ₋₁의 분산이 1이라고 가정하면:
 
 식 (1)에 따르면:
 
-> pθ(x₀:ₜ) = p(xₜ) ∏ᵀₜ₌₁ pθ(xₜ₋₁ | xₜ)
+$$p_\theta(x_{0:T})=p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}\mid x_t)$$
 
 식 (2)에 따르면:
 
-> q(x₁:ₜ | x₀) = ∏ᵀₜ₌₁ q(xₜ | xₜ₋₁)
+$$q(x_{1:T}\mid x_0)=\prod_{t=1}^{T}q(x_t\mid x_{t-1})$$
 
 이를 분수에 넣으면:
 
-> pθ(x₀:ₜ) / q(x₁:ₜ | x₀)
->
-> = {p(xₜ) ∏ᵀₜ₌₁ pθ(xₜ₋₁ | xₜ)} / {∏ᵀₜ₌₁ q(xₜ | xₜ₋₁)}
+$$\frac{p_\theta(x_{0:T})}{q(x_{1:T}\mid x_0)}=\frac{p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}\mid x_t)}{\prod_{t=1}^{T}q(x_t\mid x_{t-1})}$$
 
 같은 t의 항끼리 묶으면:
 
-> p(xₜ) ∏ᵀₜ₌₁ {pθ(xₜ₋₁ | xₜ) / q(xₜ | xₜ₋₁)}
+$$p(x_T)\prod_{t=1}^{T}\frac{p_\theta(x_{t-1}\mid x_t)}{q(x_t\mid x_{t-1})}$$
 
 가 된다.
 
 로그의 성질 `log(ab) = log a + log b` 때문에 다음과 같다.
 
-> log ∏ᵀₜ₌₁ aₜ = ∑ᵀₜ₌₁ log aₜ
+$$\log\prod_{t=1}^{T}a_t=\sum_{t=1}^{T}\log a_t$$
 
 따라서:
 
-> −log[p(xₜ) ∏ᵀₜ₌₁ {pθ(xₜ₋₁ | xₜ) / q(xₜ | xₜ₋₁)}]
+$$-\log\left[p(x_T)\prod_{t=1}^{T}\frac{p_\theta(x_{t-1}\mid x_t)}{q(x_t\mid x_{t-1})}\right]$$
 
 을 풀면:
 
-> −log p(xₜ) − ∑ᵀₜ₌₁ log {pθ(xₜ₋₁ | xₜ) / q(xₜ | xₜ₋₁)}
+$$-\log p(x_T)-\sum_{t=1}^{T}\log\frac{p_\theta(x_{t-1}\mid x_t)}{q(x_t\mid x_{t-1})}$$
 
 가 된다.
